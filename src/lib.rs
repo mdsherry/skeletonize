@@ -1,6 +1,6 @@
 use std::{
     cmp::Reverse,
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashSet},
     fmt::Write,
     ops::{BitAnd, BitOr},
 };
@@ -126,9 +126,17 @@ pub struct Reducer {
 
 impl Reducer {
     pub fn new(treadles: &[Lift], target_count: usize) -> Self {
-        let bricks = make_bricks(treadles);
+        // Remove duplicates and empty treadlings
+        let mut distinct_treadles = treadles.iter().copied().collect::<HashSet<_>>();
+        let treadles: Vec<_> = treadles
+            .iter()
+            .copied()
+            .filter(|t| !t.is_empty() && distinct_treadles.remove(t))
+            .collect();
 
-        let options = make_target_options(treadles, &bricks);
+        let bricks = make_bricks(&treadles);
+
+        let options = make_target_options(&treadles, &bricks);
 
         Reducer {
             options,
